@@ -1,6 +1,6 @@
 # claude-backup
 
-Backs up Claude Code transcripts (`~/.claude/projects/` and `history.jsonl`) with restic to the R2 bucket `claude-backups`, and also to a local repo at `~/.local/share/claude-backup` when one exists there. SessionStart and SessionEnd hooks run it when a repo's last success is over 12h old, and launchd (macOS) or a systemd user timer (Linux) runs it every 12h regardless. Snapshots are never pruned.
+Backs up Claude Code transcripts (`~/.claude/projects/` and `history.jsonl`) and pi sessions (`~/.pi/agent/sessions/`) with restic to the R2 bucket `claude-backups`, and also to a local repo at `~/.local/share/claude-backup` when one exists there. SessionStart and SessionEnd hooks run it when a repo's last success is over 12h old, and launchd (macOS) or a systemd user timer (Linux) runs it every 12h regardless. Snapshots are never pruned.
 
 The restic password and R2 token live in `secrets.age` next to this file, encrypted to a key held by this machine's Secure Enclave or TPM (`~/.local/state/claude-backup/hw-identity.txt`). Their plaintext, `secrets.env`, only exists inside the yadm archive, so the yadm passphrase is the root of everything. The archive itself is encrypted with age's passphrase mode through `~/.local/bin/yadm-age`, which refuses any yadm call it doesn't recognize. The log and the status file behind the statusline badge are in `~/.local/state/claude-backup/`.
 
@@ -18,7 +18,7 @@ The source is `main.go` next to this file. The bootstrap builds it into `~/.loca
 
 1. `yadm clone`, run the bootstrap, then `yadm decrypt`. The post_decrypt hook binds the secrets to this machine's chip.
 2. Load the secrets, then `restic -r "$r2" snapshots --host <old-host>`.
-3. `restic -r "$r2" restore latest --host <old-host> --target ~/claude-restore`. Snapshots keep absolute paths, so move `projects/` and `history.jsonl` from `~/claude-restore/<old home>/.claude/` into `~/.claude`.
+3. `restic -r "$r2" restore latest --host <old-host> --target ~/claude-restore`. Snapshots keep absolute paths, so move `projects/` and `history.jsonl` from `~/claude-restore/<old home>/.claude/` into `~/.claude`, and `sessions/` from `~/claude-restore/<old home>/.pi/agent/` into `~/.pi/agent`.
 4. If R2 is unreachable, run the same commands with `-r` pointing at a local repo or any copy of one.
 
 ## Restore one session the cleanup deleted

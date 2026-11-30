@@ -1,0 +1,5 @@
+{
+  "webSearch": {
+    "allowedProviders": ["openai", "exa", "xai"]
+  }
+}

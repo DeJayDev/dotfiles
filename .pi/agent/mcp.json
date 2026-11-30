@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "greptile": {
+      "url": "https://api.greptile.com/mcp",
+      "oauth": {},
+      "lifecycle": "eager"
+    },
+    "greptile_docs": {
+      "url": "https://www.greptile.com/docs/mcp",
+      "lifecycle": "eager"
+    },
+    "discord_docs": {
+      "url": "https://docs.discord.com/mcp",
+      "lifecycle": "eager"
+    },
+    "exa": {
+      "url": "https://mcp.exa.ai/mcp",
+      "oauth": {},
+      "lifecycle": "eager"
+    }
+  }
+}

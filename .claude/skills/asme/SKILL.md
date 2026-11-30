@@ -1,6 +1,6 @@
 ---
 name: asme
-description: "Rewrite outward-facing prose into the user's voice, for a reader who wasn't in the session: PR bodies, commit messages, reviewer replies, customer and support replies, status updates, READMEs, docs, CLAUDE.md and agent docs, specs, tasks handed to someone else, postmortems, emails. Word budgets, plain changelog bullets, checked facts, no session shorthand, no LLM filler. Use when the user asks to tighten, shorten, or rewrite text, before you draft any of those for them, and again on every later round of edits to that text."
+description: "Rewrite outward-facing prose into the user's voice, for a reader who wasn't in the session: PR bodies, commit messages, reviewer replies, customer and support replies, status updates, READMEs, docs, CLAUDE.md and agent docs, tasks handed to another person, postmortems, emails. Word budgets, plain changelog bullets, checked facts, no session shorthand, no LLM filler. Use when the user asks to tighten, shorten, or rewrite text, before you draft any of those for them, and again on every later round of edits to that text."
 argument-hint: "[what to tighten: pasted text, a file path, or 'the PR body']"
 ---
 
@@ -105,7 +105,7 @@ the user wrote by hand.
   emoji ("yep!") is fine in a personal or low-stakes PR and absent from
   on-call and infra writeups. Deadlines and asks are concrete: "a call on
   the books before end of day Wednesday".
-- **Docs, CLAUDE.md, specs, config comments, and values files must look like
+- **Docs, CLAUDE.md, config comments, and values files must look like
   they were there the whole time**, not bolted on by an LLM. They say what is
   true now, for whoever opens them next. Match the surrounding voice.
   Comments are one line.

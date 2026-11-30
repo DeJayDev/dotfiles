@@ -1,0 +1,42 @@
+{
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "lastChangelogVersion": "1.5.2",
+  "defaultProvider": "openai-codex",
+  "defaultModel": "gpt-6.1-sol",
+  "tuiMode": "regular",
+  "enableInstallTelemetry": false,
+  "extensions": [
+    "-builtin:mcp",
+    "-builtin:llama.cpp"
+  ],
+  "skills": [
+    "!**/synced/fcad6da2-*/**",
+    "!**/synced/*/built-in-browser/**",
+    "!**/synced/*/chrome-browser/**",
+    "!**/synced/*/computer-use/**",
+    "!**/synced/*/docs/**",
+    "!**/synced/*/google-workspace/**",
+    "!**/synced/*/import-memory/**",
+    "!**/synced/*/morning/**"
+  ],
+  "packages": [
+    "npm:pi-mcp-extension",
+    "npm:pi-intercom",
+    "npm:pi-web-access",
+    "npm:pi-open-tui"
+  ],
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
+    "{\"source\":\"npm:pi-open-tui\",\"scope\":\"user\"}": "0.4.6"
+  },
+  "showHardwareCursor": false,
+  "images": {
+    "blockImages": false
+  },
+  "collapseChangelog": false,
+  "quietStartup": true,
+  "theme": "system",
+  "terminal": {
+    "showTerminalProgress": true
+  }
+}

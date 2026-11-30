@@ -3,6 +3,12 @@
 Shared by `/cleanup` (whole file or folder) and `/self-review` (the files you
 just wrote).
 
+## The goal
+
+When the sweep is done, a reader has less code to read and fewer names to
+chase. Every lens below serves that goal, and the goal also judges the sweep's
+own edits: a new function, export, or import has to remove more than it adds.
+
 ## What to hunt
 
 - **Duplicate helpers.** For each helper ask "does something else already do

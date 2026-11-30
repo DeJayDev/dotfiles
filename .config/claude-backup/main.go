@@ -21,6 +21,7 @@ import (
 var (
 	home, _     = os.UserHomeDir()
 	claudeDir   = cmp.Or(os.Getenv("CLAUDE_CONFIG_DIR"), filepath.Join(home, ".claude"))
+	piDir       = cmp.Or(os.Getenv("PI_CODING_AGENT_DIR"), filepath.Join(home, ".pi/agent"))
 	stateDir    = filepath.Join(cmp.Or(os.Getenv("XDG_STATE_HOME"), filepath.Join(home, ".local/state")), "claude-backup")
 	localRepo   = filepath.Join(cmp.Or(os.Getenv("XDG_DATA_HOME"), filepath.Join(home, ".local/share")), "claude-backup")
 	identity    = filepath.Join(stateDir, "hw-identity.txt")
@@ -93,6 +94,10 @@ func run() int {
 	defer stop()
 
 	secrets, err := loadSecrets(ctx)
+	if errors.Is(err, errLocked) {
+		logger.Print("skipped: the Mac is locked, so the Secure Enclave can't decrypt the secrets")
+		return 0
+	}
 	if err != nil {
 		logger.Printf("secrets: %v", err)
 		for _, repo := range repos {
@@ -114,7 +119,7 @@ func run() int {
 	failed := false
 	for _, repo := range repos {
 		err := restic(ctx, env, "-r", repo.url, "backup", "--quiet", "--host", host, "--tag", "claude",
-			filepath.Join(claudeDir, "projects"), filepath.Join(claudeDir, "history.jsonl"))
+			filepath.Join(claudeDir, "projects"), filepath.Join(claudeDir, "history.jsonl"), filepath.Join(piDir, "sessions"))
 		if ctx.Err() != nil {
 			logger.Print("interrupted, leaving status as it was")
 			return 1
@@ -159,15 +164,23 @@ func run() int {
 	return 0
 }
 
+var errLocked = errors.New("the Mac is locked")
+
 func loadSecrets(ctx context.Context) (map[string]string, error) {
 	if runtime.GOOS != "darwin" {
 		if _, err := os.Stat("/dev/tpmrm0"); err != nil {
 			return nil, errors.New("no TPM at /dev/tpmrm0, this host can't hold the hardware-bound key")
 		}
 	}
+	var stderr strings.Builder
 	cmd := exec.CommandContext(ctx, "age", "-d", "-i", identity, secretsFile)
-	cmd.Stderr = logFile
+	cmd.Stderr = &stderr
 	out, err := cmd.Output()
+	// errSecInteractionNotAllowed: the Secure Enclave won't use the key while the session is locked.
+	if strings.Contains(stderr.String(), "OSStatus error -25308") {
+		return nil, errLocked
+	}
+	logFile.WriteString(stderr.String())
 	if err != nil {
 		return nil, errors.New("could not decrypt the secrets, run yadm decrypt to bind them to this machine")
 	}

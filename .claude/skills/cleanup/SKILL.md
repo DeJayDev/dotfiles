@@ -41,4 +41,7 @@ permission to edit the working tree; do not wait for per-item approval. It is
 not permission to commit, branch, push, or open a PR; those still get asked
 for, per CLAUDE.md.
 
+Before you report, read your own `git diff` against the goal in
+`practices.md`, and revert any hunk that leaves more to read than it removed.
+
 Hold, and ask, only on what `practices.md` says to hold.

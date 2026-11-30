@@ -18,6 +18,7 @@ if [ -f ~/.orbstack/shell/init.zsh ]; then
 	source ~/.orbstack/shell/init.zsh 2>/dev/null || :
 fi
 
+export EDITOR=code
 export GOPATH=$HOME/.go
 export QT_BEARER_POLL_TIMEOUT=-1
 export AWS_PROFILE=staging
