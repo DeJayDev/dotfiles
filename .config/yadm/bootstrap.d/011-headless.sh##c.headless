@@ -1,0 +1,21 @@
+#!/bin/sh
+
+if [ "$(uname)" != "Darwin" ]; then
+  exit 0
+fi
+
+echo "[.files] - Configuring this Mac as a headless machine"
+
+sudo pmset -a sleep 0 autorestart 1
+
+security set-keychain-settings "$HOME/Library/Keychains/login.keychain-db"
+
+orb config set docker.expose_ports_to_lan false
+
+sudo tee /etc/ssh/sshd_config.d/200-headless.conf >/dev/null <<'EOF'
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+StreamLocalBindUnlink yes
+ClientAliveInterval 15
+EOF
+sudo /usr/sbin/sshd -t
