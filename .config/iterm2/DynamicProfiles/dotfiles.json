@@ -3,6 +3,7 @@
     {
       "Use Ligatures" : true,
       "Option Key Sends" : 2,
+      "BM Growl" : true,
       "Guid" : "dotfiles-default-profile",
       "Normal Font" : "FiraCodeNFM-Reg 12",
       "Name" : "Default",
