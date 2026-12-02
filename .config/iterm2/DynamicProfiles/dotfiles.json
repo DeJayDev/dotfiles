@@ -37,6 +37,13 @@
           "disabled" : false
         }
       ]
+    },
+    {
+      "Name" : "Mini",
+      "Guid" : "dotfiles-headless-profile",
+      "Dynamic Profile Parent GUID" : "dotfiles-default-profile",
+      "Custom Command" : "Yes",
+      "Command" : "ssh -t mini ~/.local/bin/mini-attach"
     }
   ]
 }

@@ -19,6 +19,19 @@ defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string dotfiles-de
 # iTerm2: Appearance > Dimming > "Dim inactive split panes"
 defaults write com.googlecode.iterm2 DimInactiveSplitPanes -bool false
 
+# iTerm2: General > tmux > "When attaching, restore windows as" > "Tabs in the attaching window"
+defaults write com.googlecode.iterm2 OpenTmuxWindowsIn -int 2
+
+# iTerm2: General > tmux > "Automatically bury the tmux client session after connecting"
+defaults write com.googlecode.iterm2 AutoHideTmuxClientSession -bool true
+
+# iTerm2: Keys > Key Bindings > Shift+Cmd+T > "New Tab with Profile" > Mini
+# A missing GlobalKeyMap means iTerm's built-in bindings, so seed them before adding to it
+if ! defaults read com.googlecode.iterm2 GlobalKeyMap >/dev/null 2>&1; then
+  defaults write com.googlecode.iterm2 GlobalKeyMap "$(cat /Applications/iTerm.app/Contents/Resources/DefaultGlobalKeyMap.plist)"
+fi
+defaults write com.googlecode.iterm2 GlobalKeyMap -dict-add 0x54-0x120000-0x11-0x1 '<dict><key>Action</key><integer>27</integer><key>Apply Mode</key><integer>0</integer><key>Escaping</key><integer>2</integer><key>Text</key><string>dotfiles-headless-profile</string><key>Version</key><integer>2</integer></dict>'
+
 # check if these are redundant:
 # defaults write com.raycast.macos raycastPreferredWindowMode compact
 # defaults write com.raycast.macos raycastShouldFollowSystemAppearance -bool true

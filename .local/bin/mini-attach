@@ -1,0 +1,14 @@
+#!/bin/sh
+
+keychain="$HOME/Library/Keychains/login.keychain-db"
+
+if ! security show-keychain-info "$keychain" >/dev/null 2>&1; then
+  echo "Mini keychain is locked; enter your Mac password to unlock it."
+  security unlock-keychain "$keychain" || exit 1
+fi
+
+if /opt/homebrew/bin/tmux list-clients -t main -F '#{client_control_mode}' 2>/dev/null | grep -qx 1; then
+  exec /opt/homebrew/bin/tmux new-window -t main
+fi
+
+exec /opt/homebrew/bin/tmux -CC new-session -A -s main
