@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"os/exec"
@@ -30,6 +31,7 @@ var (
 	lockDir     = filepath.Join(stateDir, "lock")
 
 	logFile *os.File
+	logOut  io.Writer
 	logger  *log.Logger
 
 	statusDefaults = map[string]string{"success_": "0", "result_": "none", "check_": "0", "check_result_": "none"}
@@ -61,7 +63,11 @@ func run() int {
 	var err error
 	logFile, err = os.OpenFile(filepath.Join(stateDir, "log"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
 	must(err)
-	logger = log.New(logFile, "", log.LUTC|log.Ldate|log.Ltime)
+	logOut = logFile
+	if !agentContext() {
+		logOut = io.MultiWriter(logFile, os.Stdout)
+	}
+	logger = log.New(logOut, "", log.LUTC|log.Ldate|log.Ltime)
 
 	if info, err := os.Stat(lockDir); err == nil && time.Since(info.ModTime()) > 2*time.Hour {
 		logger.Print("removing stale lock older than 2h")
@@ -180,7 +186,7 @@ func loadSecrets(ctx context.Context) (map[string]string, error) {
 	if strings.Contains(stderr.String(), "OSStatus error -25308") {
 		return nil, errLocked
 	}
-	logFile.WriteString(stderr.String())
+	io.WriteString(logOut, stderr.String())
 	if err != nil {
 		return nil, errors.New("could not decrypt the secrets, run yadm decrypt to bind them to this machine")
 	}
@@ -207,7 +213,7 @@ func parseSecrets(text string) map[string]string {
 func restic(ctx context.Context, env []string, args ...string) error {
 	cmd := exec.CommandContext(ctx, "restic", args...)
 	cmd.Env = env
-	cmd.Stderr = logFile
+	cmd.Stderr = logOut
 	// SIGINT instead of SIGKILL so restic removes its lock from the repo.
 	cmd.Cancel = func() error { return cmd.Process.Signal(os.Interrupt) }
 	cmd.WaitDelay = 30 * time.Second
@@ -248,6 +254,13 @@ func writeStatus(status map[string]string) {
 func since(status map[string]string, key string) time.Duration {
 	seconds, _ := strconv.ParseInt(status[key], 10, 64)
 	return time.Since(time.Unix(seconds, 0))
+}
+
+func agentContext() bool {
+	return os.Getenv("AI_AGENT") != "" ||
+		os.Getenv("CLAUDECODE") == "1" ||
+		os.Getenv("CODEX_THREAD_ID") != "" ||
+		os.Getenv("OPENCODE") == "1"
 }
 
 func must(err error) {
