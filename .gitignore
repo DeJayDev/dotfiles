@@ -2,6 +2,7 @@
 .*/
 !.config/
 !.agent/
+!.github/
 !.claude/
 .claude/*
 !.claude/skills/
