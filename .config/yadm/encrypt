@@ -1,3 +1,5 @@
+.aws/config
+.claude/settings.json
 .ssh/config
 .wakatime.cfg
 .config/claude-backup/secrets.env
