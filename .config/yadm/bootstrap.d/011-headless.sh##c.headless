@@ -19,3 +19,33 @@ StreamLocalBindUnlink yes
 ClientAliveInterval 15
 EOF
 sudo /usr/sbin/sshd -t
+
+echo "[.files] - Starting OrbStack at boot, without a login"
+
+sudo tee /Library/LaunchDaemons/com.dejaydev.orb-start.plist >/dev/null <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.dejaydev.orb-start</string>
+  <key>UserName</key>
+  <string>$(id -un)</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/orb</string>
+    <string>start</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key>
+    <string>$HOME</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+</dict>
+</plist>
+EOF
+
+sudo launchctl bootout system/com.dejaydev.orb-start 2>/dev/null
+sudo launchctl bootstrap system /Library/LaunchDaemons/com.dejaydev.orb-start.plist
