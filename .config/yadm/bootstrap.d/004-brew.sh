@@ -15,7 +15,8 @@ if ! [ -x "$(command -v brew)" ]; then
 fi
 
 echo '[.files] - Tapping non-default homebrew repos'
-brew tap localsend/localsend
+brew tap datadog-labs/pack
+brew tap greptileai/tap
 brew tap mdogan/zulu
 
 echo '[.files] - Installing homebrew packages'
