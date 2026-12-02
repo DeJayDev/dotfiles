@@ -43,7 +43,7 @@
       "Guid" : "dotfiles-headless-profile",
       "Dynamic Profile Parent GUID" : "dotfiles-default-profile",
       "Custom Command" : "Yes",
-      "Command" : "ssh -t mini ~/.local/bin/mini-attach"
+      "Command" : "ssh -t -R /Users/dj/.bridge.sock:/Users/dj/.bridge/dispatch.sock mini ~/.local/bin/mini-attach"
     }
   ]
 }

@@ -1,0 +1,49 @@
+#!/bin/bash
+set -euo pipefail
+
+export LC_CTYPE=UTF-8
+
+inbox="$HOME/.bridge/inbox"
+max_bytes=$((50 * 1024 * 1024))
+
+length_re='^[0-9]{1,8}$'
+path_re='^/[^[:cntrl:]]*$'
+url_re='^https?://[^[:space:][:cntrl:]]+$'
+file_re='^[A-Za-z0-9_][A-Za-z0-9._ -]*\.(png|jpe?g|gif|pdf|csv|txt|md)$'
+
+fail() {
+  printf 'error: %s\n' "$1"
+  exit 1
+}
+
+IFS=$'\t' read -r -t 5 length verb arg || fail "no request"
+[[ $length =~ $length_re ]] || fail "bad length"
+((length <= max_bytes)) || fail "payload is over $max_bytes bytes"
+
+case "$verb" in
+  code)
+    [[ $arg =~ $path_re ]] || fail "code needs an absolute path"
+    echo ok
+    exec "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" --remote ssh-remote+mini "$arg" </dev/null >/dev/null 2>&1
+    ;;
+  open-url)
+    [[ $arg =~ $url_re ]] || fail "open-url only takes http and https URLs"
+    /usr/bin/open "$arg"
+    ;;
+  open-file)
+    shopt -s nocasematch
+    [[ $arg =~ $file_re ]] || fail "open-file only takes png, jpg, gif, pdf, csv, txt and md files"
+    mkdir -p "$inbox"
+    dest="$inbox/$(date +%Y%m%d-%H%M%S)-$arg"
+    head -c "$length" >"$dest"
+    /usr/bin/open "$dest"
+    ;;
+  pbcopy)
+    head -c "$length" | /usr/bin/pbcopy
+    ;;
+  *)
+    fail "unknown request: $verb"
+    ;;
+esac
+
+echo ok

@@ -1,0 +1,4 @@
+aws() {
+  [[ $1 == sso && $2 == login ]] && set -- "$@" --use-device-code
+  command aws "$@"
+}

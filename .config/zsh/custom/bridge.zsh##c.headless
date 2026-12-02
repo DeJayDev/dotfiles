@@ -1,0 +1,4 @@
+[[ -n $VSCODE_IPC_HOOK_CLI ]] && return
+
+export PATH="$HOME/.config/bridge/bin:$PATH"
+export BROWSER="$HOME/.config/bridge/bin/open"
