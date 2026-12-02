@@ -1,12 +1,14 @@
 {
   "Profiles" : [
     {
-      "Rewritable" : true,
       "Use Ligatures" : true,
-      "Left Option Key Sends" : 2,
+      "Option Key Sends" : 2,
       "Guid" : "dotfiles-default-profile",
-      "Normal Font" : "FiraCodeNF-Reg 13",
+      "Normal Font" : "FiraCodeNFM-Reg 12",
       "Name" : "Default",
+      "Terminal Type" : "xterm-256color",
+      "Prompt Before Closing 2" : false,
+      "Icon" : 1,
       "Use Separate Colors for Light and Dark Mode" : true,
       "Triggers" : [
         {
