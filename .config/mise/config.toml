@@ -1,0 +1,10 @@
+[settings]
+idiomatic_version_file_enable_tools = ["node", "pnpm"]
+
+[tools]
+agent-browser = "latest"
+node = "lts"
+pnpm = "12.6.0"
+
+[tasks.bootstrap]
+run = "node --version"
