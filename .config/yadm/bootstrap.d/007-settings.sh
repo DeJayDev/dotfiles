@@ -25,6 +25,15 @@ defaults write com.googlecode.iterm2 OpenTmuxWindowsIn -int 2
 # iTerm2: General > tmux > "Automatically bury the tmux client session after connecting"
 defaults write com.googlecode.iterm2 AutoHideTmuxClientSession -bool true
 
+# iTerm2: General > tmux > "Use 'tmux' profile rather than profile of the connecting session" (off)
+defaults write com.googlecode.iterm2 TmuxUsesDedicatedProfile -bool false
+
+# iTerm2: General > Selection > "Applications in terminal may access clipboard"
+defaults write com.googlecode.iterm2 AllowClipboardAccess -bool true
+
+# iTerm2: "A session ended very soon after starting" > "Suppress this message permanently", for the Mini profile
+defaults write com.googlecode.iterm2 NeverWarnAboutShortLivedSessions_dotfiles-headless-profile -bool true
+
 # iTerm2: Keys > Key Bindings > Shift+Cmd+T > "New Tab with Profile" > Mini
 # A missing GlobalKeyMap means iTerm's built-in bindings, so seed them before adding to it
 if ! defaults read com.googlecode.iterm2 GlobalKeyMap >/dev/null 2>&1; then

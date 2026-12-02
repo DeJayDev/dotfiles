@@ -1,14 +1,27 @@
-#!/bin/sh
+#!/bin/zsh -l
 
 keychain="$HOME/Library/Keychains/login.keychain-db"
+locked_message="Mini keychain is locked; enter your Mac password to unlock it."
 
-if ! security show-keychain-info "$keychain" >/dev/null 2>&1; then
-  echo "Mini keychain is locked; enter your Mac password to unlock it."
-  security unlock-keychain "$keychain" || exit 1
+if ! tmux list-sessions >/dev/null 2>&1; then
+  if ! security show-keychain-info "$keychain" >/dev/null 2>&1; then
+    echo "$locked_message"
+    security unlock-keychain "$keychain" || exit 1
+  fi
+  exec tmux -CC new-session -s main
 fi
 
-if /opt/homebrew/bin/tmux list-clients -t main -F '#{client_control_mode}' 2>/dev/null | grep -qx 1; then
-  exec /opt/homebrew/bin/tmux new-window -t main
+unlock_window=()
+if ! tmux run-shell "security show-keychain-info '$keychain' >/dev/null 2>&1" >/dev/null 2>&1; then
+  unlock_window=("echo '$locked_message'; security unlock-keychain '$keychain'; exec zsh -l")
 fi
 
-exec /opt/homebrew/bin/tmux -CC new-session -A -s main
+if tmux list-clients -t main -F '#{client_control_mode}' 2>/dev/null | grep -qx 1; then
+  exec tmux new-window -t main "${unlock_window[@]}"
+fi
+
+if (( ${#unlock_window} )); then
+  exec tmux -CC new-session -A -s main \; new-window -t main "${unlock_window[@]}"
+fi
+
+exec tmux -CC new-session -A -s main
