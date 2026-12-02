@@ -11,3 +11,7 @@ ln -sfn "$HOME/.claude/skills" "$HOME/.agents/skills"
 # Point pi's global instructions at Claude's yadm-tracked CLAUDE.md.
 mkdir -p "$HOME/.pi/agent"
 ln -sfn "$HOME/.claude/CLAUDE.md" "$HOME/.pi/agent/AGENTS.md"
+
+# Install git twig's own agent instructions as the /twig skill.
+mkdir -p "$HOME/.claude/skills/twig"
+git twig skill | sed 's/^name: git-twig$/name: twig/' > "$HOME/.claude/skills/twig/SKILL.md"

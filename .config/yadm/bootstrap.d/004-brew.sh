@@ -17,6 +17,7 @@ fi
 echo '[.files] - Tapping non-default homebrew repos'
 brew tap datadog-labs/pack
 brew tap greptileai/tap
+brew tap leostera/git-twig https://github.com/leostera/git-twig
 brew tap mdogan/zulu
 
 echo '[.files] - Installing homebrew packages'
