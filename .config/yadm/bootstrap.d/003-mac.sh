@@ -16,6 +16,9 @@ defaults write com.apple.messageshelper.MessageController SOInputLineSettings -d
 # Show hidden files in Finder
 defaults write com.apple.finder AppleShowAllFiles -bool true
 
+# Turn off natural scrolling
+defaults write NSGlobalDomain com.apple.swipescrolldirection -bool false
+
 #Enable Web Dev Tools in Safari (Useful!)
 defaults write com.apple.Safari IncludeDevelopMenu -bool true
 defaults write com.apple.Safari IncludeInternalDebugMenu -bool true
