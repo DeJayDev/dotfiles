@@ -4,6 +4,7 @@ set -euo pipefail
 export LC_CTYPE=UTF-8
 
 inbox="$HOME/.bridge/inbox"
+vscode="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
 max_bytes=$((50 * 1024 * 1024))
 
 length_re='^[0-9]{1,8}$'
@@ -24,7 +25,11 @@ case "$verb" in
   code)
     [[ $arg =~ $path_re ]] || fail "code needs an absolute path"
     echo ok
-    exec "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" --remote ssh-remote+mini "$arg" </dev/null >/dev/null 2>&1
+    exec "$vscode" --remote ssh-remote+mini "$arg" </dev/null >/dev/null 2>&1
+    ;;
+  code-wait)
+    [[ $arg =~ $path_re ]] || fail "code needs an absolute path"
+    "$vscode" --remote ssh-remote+mini --wait "$arg" </dev/null >/dev/null 2>&1
     ;;
   open-url)
     [[ $arg =~ $url_re ]] || fail "open-url only takes http and https URLs"

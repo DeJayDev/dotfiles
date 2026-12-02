@@ -1,0 +1,4 @@
+mcode() {
+  local dir=${1:-.}
+  code --remote ssh-remote+mini "${dir:a}"
+}

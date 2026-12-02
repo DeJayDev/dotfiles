@@ -1,10 +1,18 @@
 #!/bin/sh
 
 payload=/dev/null
+idle_timeout=3
 
 case "$(basename "$0")" in
   code)
     verb=code
+    case "$1" in
+      -w | --wait)
+        verb=code-wait
+        idle_timeout=86400
+        shift
+        ;;
+    esac
     arg=$(realpath "${1:-.}") || exit 1
     ;;
   pbcopy)
@@ -31,7 +39,7 @@ case "$(basename "$0")" in
 esac
 
 length=$(wc -c <"$payload" | tr -d ' ')
-response=$({ printf '%s\t%s\t%s\n' "$length" "$verb" "$arg"; cat "$payload"; } | nc -U -w 3 "$HOME/.bridge.sock" 2>&1)
+response=$({ printf '%s\t%s\t%s\n' "$length" "$verb" "$arg"; cat "$payload"; } | nc -U -w "$idle_timeout" "$HOME/.bridge.sock" 2>&1)
 if [ "$(printf '%s\n' "$response" | tail -1)" = ok ]; then
   exit 0
 fi

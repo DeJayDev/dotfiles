@@ -2,3 +2,4 @@
 
 export PATH="$HOME/.config/bridge/bin:$PATH"
 export BROWSER="$HOME/.config/bridge/bin/open"
+export PUP_OAUTH_CALLBACK_PORT=8000
