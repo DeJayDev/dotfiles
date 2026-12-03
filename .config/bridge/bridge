@@ -6,20 +6,46 @@ idle_timeout=3
 case "$(basename "$0")" in
   code)
     verb=code
-    case "$1" in
-      -w | --wait)
-        verb=code-wait
-        idle_timeout=86400
-        shift
-        ;;
-    esac
-    arg=$(realpath "${1:-.}") || exit 1
+    goto=
+    while :; do
+      case "$1" in
+        -w | --wait)
+          verb=code-wait
+          idle_timeout=86400
+          ;;
+        -g | --goto)
+          goto=1
+          ;;
+        *)
+          break
+          ;;
+      esac
+      shift
+    done
+    target=${1:-.}
+    if [ -n "$goto" ]; then
+      case "${target##*:}" in
+        '' | *[!0-9]*) ;;
+        *) target=${target%:*} ;;
+      esac
+    fi
+    arg=$(realpath "$target") || exit 1
     ;;
   pbcopy)
     verb=pbcopy
     payload=$(mktemp)
     trap 'rm -f "$payload"' EXIT
     cat >"$payload"
+    ;;
+  cc-status)
+    [ -n "$TMUX_PANE" ] || exit 0
+    payload=$(mktemp)
+    cat >"$payload"
+    {
+      { printf '%s\t%s\t%s\n' "$(wc -c <"$payload" | tr -d ' ')" cc-status "$TMUX_PANE"; cat "$payload"; } | nc -U -w "$idle_timeout" "$HOME/.bridge.sock"
+      rm -f "$payload"
+    } >/dev/null 2>&1 &
+    exit 0
     ;;
   open)
     [ $# -eq 1 ] || exec /usr/bin/open "$@"

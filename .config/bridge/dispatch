@@ -5,9 +5,11 @@ export LC_CTYPE=UTF-8
 
 inbox="$HOME/.bridge/inbox"
 vscode="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+it2=/Applications/iTerm.app/Contents/Resources/utilities/it2
 max_bytes=$((50 * 1024 * 1024))
 
 length_re='^[0-9]{1,8}$'
+pane_re='^%[0-9]+$'
 path_re='^/[^[:cntrl:]]*$'
 url_re='^https?://[^[:space:][:cntrl:]]+$'
 file_re='^[A-Za-z0-9_][A-Za-z0-9._ -]*\.(png|jpe?g|gif|pdf|csv|txt|md)$'
@@ -45,6 +47,15 @@ case "$verb" in
     ;;
   pbcopy)
     head -c "$length" | /usr/bin/pbcopy
+    ;;
+  cc-status)
+    [[ $arg =~ $pane_re ]] || fail "cc-status needs a tmux pane like %3"
+    sessions=$("$it2" session list --format '\(session.tmuxWindowPane) \(session.id)' | awk -v pane="${arg#%}" '$1 == pane { print $2 }')
+    [[ -n $sessions ]] || fail "no tab shows tmux pane $arg"
+    payload=$(head -c "$length")
+    for session in $sessions; do
+      printf '%s' "$payload" | TERM_SESSION_ID="bridge:$session" "$it2" handle-agent-hook
+    done
     ;;
   *)
     fail "unknown request: $verb"
