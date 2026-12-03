@@ -1,0 +1,20 @@
+#!/bin/zsh
+
+utilities=/Applications/iTerm.app/Contents/Resources/utilities
+
+tmux_session_ids() {
+  "$utilities/it2" session list --format '\(session.tmuxWindowPane) \(session.id)' | awk 'NF == 2 { print $2 }'
+}
+
+before=(${(f)"$(tmux_session_ids)"})
+
+ssh -t -R "$HOME/.bridge.sock:$HOME/.bridge/dispatch.sock" -L 8000:127.0.0.1:8000 mini "$HOME/.local/bin/mini-attach"
+
+for attempt in {1..20}; do
+  added=(${(f)"$(tmux_session_ids)"})
+  added=(${added:|before})
+  if (( ${#added} )); then
+    exec "$utilities/it2" session focus "${added[1]}"
+  fi
+  sleep 0.1
+done

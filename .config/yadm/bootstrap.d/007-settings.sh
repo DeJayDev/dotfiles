@@ -41,6 +41,22 @@ if ! defaults read com.googlecode.iterm2 GlobalKeyMap >/dev/null 2>&1; then
 fi
 defaults write com.googlecode.iterm2 GlobalKeyMap -dict-add 0x54-0x120000-0x11-0x1 '<dict><key>Action</key><integer>27</integer><key>Apply Mode</key><integer>0</integer><key>Escaping</key><integer>2</integer><key>Text</key><string>dotfiles-headless-profile</string><key>Version</key><integer>2</integer></dict>'
 
+# System Settings > Notifications > iTerm2 > "Allow notifications", shown as banners
+# iTerm's entry appears after its first notification, and usernoted only rereads it when restarted
+notification_prefs="$HOME/Library/Group Containers/group.com.apple.usernoted/Library/Preferences/group.com.apple.usernoted"
+notification_export=$(mktemp)
+defaults export "$notification_prefs" "$notification_export"
+i=0
+while app=$(plutil -extract "apps.$i.bundle-id" raw "$notification_export" 2>/dev/null); do
+  if [ "$app" = com.googlecode.iterm2 ] && [ "$(plutil -extract "apps.$i.flags" raw "$notification_export")" != 310390860 ]; then
+    plutil -replace "apps.$i.flags" -integer 310390860 "$notification_export"
+    defaults import "$notification_prefs" "$notification_export"
+    killall usernoted
+  fi
+  i=$((i + 1))
+done
+rm "$notification_export"
+
 # check if these are redundant:
 # defaults write com.raycast.macos raycastPreferredWindowMode compact
 # defaults write com.raycast.macos raycastShouldFollowSystemAppearance -bool true
