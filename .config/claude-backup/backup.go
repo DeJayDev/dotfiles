@@ -104,7 +104,7 @@ func run() int {
 
 	hostname, err := os.Hostname()
 	must(err)
-	host, _, _ := strings.Cut(hostname, ".")
+	host, _, _ := strings.Cut(strings.ToLower(hostname), ".")
 	now := strconv.FormatInt(time.Now().Unix(), 10)
 
 	failed := false
