@@ -15,9 +15,10 @@ umask 077
 
 if [[ "$(uname)" == "Darwin" ]]; then
   if [[ ! -f "$identity" ]]; then
-    age-plugin-se keygen --access-control none -o "$identity"
+    identity_text=$(swift "$HOME/.config/claude-backup/se-keygen.swift")
+    printf '%s\n' "$identity_text" > "$identity"
   fi
-  recipient=$(age-plugin-se recipients -i "$identity")
+  recipient=$(age-plugin-se recipients --pq -i "$identity")
 else
   if [[ ! -e /dev/tpmrm0 ]]; then
     echo "claude-backup: no TPM at /dev/tpmrm0, this host can't hold the hardware-bound key; leaving $secrets_env in place" >&2
