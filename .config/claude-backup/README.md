@@ -4,7 +4,7 @@ Backs up Claude Code transcripts (`~/.claude/projects/` and `history.jsonl`) and
 
 The restic password and R2 token live in `secrets.age` next to this file, encrypted to a key held by this machine's Secure Enclave or TPM (`~/.local/state/claude-backup/hw-identity.txt`). On macOS, `age-plugin-se keygen` only makes keys that work while the screen is unlocked, so `se-keygen.swift` makes a post-quantum one in the same format that works whenever the Mac has been unlocked once since boot. age-plugin-se still does the decrypting. Their plaintext, `secrets.env`, only exists inside the yadm archive, so the yadm passphrase is the root of everything. The archive itself is encrypted with age's passphrase mode through `~/.local/bin/yadm-age`, which refuses any yadm call it doesn't recognize. The log and the status file behind the statusline badge are in `~/.local/state/claude-backup/`. Run from a terminal, it also prints the log to stdout; under an agent (`AI_AGENT`, `CLAUDECODE=1`, `CODEX_THREAD_ID` or `OPENCODE=1` set) it only writes the file.
 
-The source is `main.go` next to this file. The bootstrap builds it into `~/.local/bin/claude-backup`; after pulling a change to it, rebuild with `go build -C ~/.config/claude-backup -o ~/.local/bin/claude-backup .`
+The source is the Go files next to this file. The bootstrap builds them into `~/.local/bin/claude-backup`; after pulling a change to it, rebuild with `go build -C ~/.config/claude-backup -o ~/.local/bin/claude-backup .`
 
 ## Load the secrets into a shell
 
@@ -20,6 +20,17 @@ The source is `main.go` next to this file. The bootstrap builds it into `~/.loca
 2. Load the secrets, then `restic -r "$r2" snapshots --host <old-host>`.
 3. `restic -r "$r2" restore latest --host <old-host> --target ~/claude-restore`. Snapshots keep absolute paths, so move `projects/` and `history.jsonl` from `~/claude-restore/<old home>/.claude/` into `~/.claude`, and `sessions/` from `~/claude-restore/<old home>/.pi/agent/` into `~/.pi/agent`.
 4. If R2 is unreachable, run the same commands with `-r` pointing at a local repo or any copy of one.
+
+## Search and restore a session
+
+    claude-backup search '<regexp>'
+    claude-backup restore <session id> [dir]
+
+`search` refreshes `~/.cache/claude-backup` from every host's latest snapshot, then matches the regexp, ignoring case, against the prompts and assistant replies in Claude Code and pi sessions. It prints one tab-separated line per session, newest first: last activity in UTC, `claude` or `pi`, host, session id, project directory and the first match. It needs the secrets, so it fails until the Mac has been unlocked once since boot. The next claude-backup run after the last search is an hour old deletes the cache.
+
+`restore` only reads that cache, so it works while locked. A Claude Code session goes into `~/.claude/projects/` under its own project, with the other host's home swapped for this one's, or under `dir` when one is given. An existing copy there is left alone. It then prints the `claude --resume` command to run. For a pi session it prints a `pi --fork` command instead, which copies the session into the directory you run it from.
+
+Sessions that only exist in older snapshots don't show up in `search`. Use the recipe below for those.
 
 ## Restore one session the cleanup deleted
 

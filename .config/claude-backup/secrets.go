@@ -18,52 +18,56 @@ var (
 	secretsFile = filepath.Join(home, ".config/claude-backup/secrets.age")
 )
 
-var errLocked = errors.New("the Mac is locked")
+var errLocked = errors.New("the Mac is locked, unlock it and retry")
 
-func loadSecrets(ctx context.Context) (map[string]string, error) {
+func loadSecrets(ctx context.Context) (string, []string, error) {
 	if runtime.GOOS != "darwin" {
 		if _, err := os.Stat("/dev/tpmrm0"); err != nil {
-			return nil, errors.New("no TPM at /dev/tpmrm0, this host can't hold the hardware-bound key")
+			return "", nil, errors.New("no TPM at /dev/tpmrm0, this host can't hold the hardware-bound key")
 		}
 	}
 	var stderr strings.Builder
 	cmd := exec.CommandContext(ctx, "age", "-d", "-i", identity, secretsFile)
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()
-	// errSecInteractionNotAllowed: the Secure Enclave won't use the key while the session is locked.
+	// errSecInteractionNotAllowed: the Secure Enclave won't use the key until the Mac has been unlocked once since boot.
 	if strings.Contains(stderr.String(), "OSStatus error -25308") {
-		return nil, errLocked
+		return "", nil, errLocked
 	}
 	io.WriteString(logOut, stderr.String())
 	if err != nil {
-		return nil, errors.New("could not decrypt the secrets, run yadm decrypt to bind them to this machine")
+		return "", nil, errors.New("could not decrypt the secrets, run yadm decrypt to bind them to this machine")
 	}
-	secrets := parseSecrets(string(out))
+	secrets := parseKeyValues(string(out))
 	for _, key := range []string{"RESTIC_PASSWORD", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "R2_ACCOUNT_ID"} {
 		if secrets[key] == "" {
-			return nil, fmt.Errorf("secrets.age does not set %s", key)
+			return "", nil, fmt.Errorf("secrets.age does not set %s", key)
 		}
 	}
-	return secrets, nil
+	env := append(os.Environ(), "AWS_DEFAULT_REGION=auto")
+	for key, value := range secrets {
+		env = append(env, key+"="+value)
+	}
+	return "s3:https://" + secrets["R2_ACCOUNT_ID"] + ".r2.cloudflarestorage.com/claude-backups", env, nil
 }
 
-func parseSecrets(text string) map[string]string {
-	secrets := map[string]string{}
+func parseKeyValues(text string) map[string]string {
+	values := map[string]string{}
 	for _, line := range strings.Split(text, "\n") {
 		key, value, found := strings.Cut(strings.TrimPrefix(strings.TrimSpace(line), "export "), "=")
 		if found {
-			secrets[key] = strings.Trim(value, `"'`)
+			values[key] = strings.Trim(value, `"'`)
 		}
 	}
-	return secrets
+	return values
 }
 
-func restic(ctx context.Context, env []string, args ...string) error {
+func restic(ctx context.Context, env []string, args ...string) ([]byte, error) {
 	cmd := exec.CommandContext(ctx, "restic", args...)
 	cmd.Env = env
 	cmd.Stderr = logOut
 	// SIGINT instead of SIGKILL so restic removes its lock from the repo.
 	cmd.Cancel = func() error { return cmd.Process.Signal(os.Interrupt) }
 	cmd.WaitDelay = 30 * time.Second
-	return cmd.Run()
+	return cmd.Output()
 }

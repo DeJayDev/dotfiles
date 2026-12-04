@@ -40,19 +40,18 @@ func run() int {
 	case "--if-older 12h":
 		minAge = 12 * time.Hour
 	default:
-		fmt.Fprintln(os.Stderr, "usage: claude-backup [--if-older 12h]")
+		fmt.Fprintln(os.Stderr, "usage: claude-backup [--if-older 12h] | search <regexp> | restore <session id> [dir]")
 		return 2
 	}
 
 	must(os.MkdirAll(stateDir, 0o700))
-	var err error
-	logFile, err = os.OpenFile(filepath.Join(stateDir, "log"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+	logFile, err := os.OpenFile(filepath.Join(stateDir, "log"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
 	must(err)
 	logOut = logFile
 	if !agentContext() {
 		logOut = io.MultiWriter(logFile, os.Stdout)
 	}
-	logger = log.New(logOut, "", log.LUTC|log.Ldate|log.Ltime)
+	logger := log.New(logOut, "", log.LUTC|log.Ldate|log.Ltime)
 
 	if info, err := os.Stat(lockDir); err == nil && time.Since(info.ModTime()) > 2*time.Hour {
 		logger.Print("removing stale lock older than 2h")
@@ -84,7 +83,7 @@ func run() int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	secrets, err := loadSecrets(ctx)
+	url, env, err := loadSecrets(ctx)
 	if errors.Is(err, errLocked) {
 		logger.Print("skipped: the Mac is locked, so the Secure Enclave can't decrypt the secrets")
 		return 0
@@ -96,11 +95,7 @@ func run() int {
 		}
 		return 1
 	}
-	r2.url = "s3:https://" + secrets["R2_ACCOUNT_ID"] + ".r2.cloudflarestorage.com/claude-backups"
-	env := append(os.Environ(), "AWS_DEFAULT_REGION=auto")
-	for key, value := range secrets {
-		env = append(env, key+"="+value)
-	}
+	r2.url = url
 
 	hostname, err := os.Hostname()
 	must(err)
@@ -109,7 +104,7 @@ func run() int {
 
 	failed := false
 	for _, repo := range repos {
-		err := restic(ctx, env, "-r", repo.url, "backup", "--quiet", "--host", host, "--tag", "claude",
+		_, err := restic(ctx, env, "-r", repo.url, "backup", "--quiet", "--host", host, "--tag", "claude",
 			filepath.Join(claudeDir, "projects"), filepath.Join(claudeDir, "history.jsonl"), filepath.Join(piDir, "sessions"))
 		if ctx.Err() != nil {
 			logger.Print("interrupted, leaving status as it was")
@@ -133,7 +128,7 @@ func run() int {
 		if since(status, "check_"+repo.name) < repo.checkEvery {
 			continue
 		}
-		err = restic(ctx, env, append([]string{"-r", repo.url, "check", "--quiet"}, repo.checkArgs...)...)
+		_, err = restic(ctx, env, append([]string{"-r", repo.url, "check", "--quiet"}, repo.checkArgs...)...)
 		if ctx.Err() != nil {
 			logger.Print("interrupted, leaving status as it was")
 			return 1
@@ -156,16 +151,11 @@ func run() int {
 }
 
 func readStatus(repos []*repo) map[string]string {
-	saved := map[string]string{}
 	data, err := os.ReadFile(statusFile)
 	if !errors.Is(err, os.ErrNotExist) {
 		must(err)
-		for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
-			if key, value, found := strings.Cut(line, "="); found {
-				saved[key] = value
-			}
-		}
 	}
+	saved := parseKeyValues(string(data))
 
 	status := map[string]string{}
 	for _, repo := range repos {
