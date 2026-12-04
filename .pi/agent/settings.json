@@ -1,6 +1,6 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
-  "lastChangelogVersion": "1.5.2",
+  "lastChangelogVersion": "1.8.0",
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-6.1-sol",
   "tuiMode": "regular",
@@ -23,11 +23,13 @@
     "npm:pi-mcp-extension",
     "npm:pi-intercom",
     "npm:pi-web-access",
-    "npm:pi-open-tui"
+    "npm:pi-open-tui",
+    "git:github.com/alonw0/pi-claude-link"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
-    "{\"source\":\"npm:pi-open-tui\",\"scope\":\"user\"}": "0.4.6"
+    "{\"source\":\"npm:pi-open-tui\",\"scope\":\"user\"}": "0.4.9",
+    "{\"source\":\"git:github.com/alonw0/pi-claude-link\",\"scope\":\"user\"}": "0.1.0"
   },
   "showHardwareCursor": false,
   "images": {

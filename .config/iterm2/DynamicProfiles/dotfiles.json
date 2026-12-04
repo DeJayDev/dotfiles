@@ -45,7 +45,8 @@
       "Guid" : "dotfiles-headless-profile",
       "Dynamic Profile Parent GUID" : "dotfiles-default-profile",
       "Custom Command" : "Yes",
-      "Command" : "/Users/dj/.local/bin/mini-tab"
+      "Command" : "/Users/dj/.local/bin/mini-tab",
+      "Send Session Ended Alert" : false
     }
   ]
 }
