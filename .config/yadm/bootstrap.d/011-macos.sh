@@ -66,11 +66,11 @@ for app in \
   /Applications/TablePlus.app \
   "/System/Applications/Utilities/Screen Sharing.app"
 do
-  dockutil --no-restart --add "$app" --label "$(mdls -raw -name kMDItemDisplayName "$app")"
+  dockutil --no-restart --add "$app" --label "$(mdls -raw -name kMDItemDisplayName "$app")" >/dev/null
 done
 killall Dock
 
-echo "[.files] Setting App Specific Preferences..."
+echo "[.files] - Setting App Specific Preferences..."
 
 defaults write com.raycast.macos emojiPicker_skinTone medium
 

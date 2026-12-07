@@ -10,7 +10,7 @@ sudo pmset -a sleep 0 autorestart 1
 
 security set-keychain-settings "$HOME/Library/Keychains/login.keychain-db"
 
-orb config set docker.expose_ports_to_lan false
+orb config set docker.expose_ports_to_lan false 2>&1 | sed "s/^/[.files] - /"
 
 sudo tee /etc/ssh/sshd_config.d/200-headless.conf >/dev/null <<'EOF'
 PasswordAuthentication no
