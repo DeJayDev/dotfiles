@@ -121,7 +121,7 @@ func search(query string) int {
 	}
 	slices.SortFunc(matches, func(a, b session) int { return b.lastActive.Compare(a.lastActive) })
 	for _, match := range matches[:min(20, len(matches))] {
-		fmt.Printf("%s\t%s\t%s\t%s\t%s\t%s\n", match.lastActive.UTC().Format("2006-01-02 15:04"), match.tool, match.host, match.id, match.cwd, match.snippet)
+		fmt.Printf("%s\t%s\t%s\t%s\t%s\t%s\n", match.lastActive.Local().Format("2006-01-02 15:04"), match.tool, match.host, match.id, match.cwd, match.snippet)
 	}
 	if len(matches) > 20 {
 		fmt.Printf("%d more sessions match, narrow the query\n", len(matches)-20)

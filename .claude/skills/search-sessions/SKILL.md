@@ -10,7 +10,7 @@ argument-hint: "[what the session was about]"
 
 Each result is one tab-separated line, newest first:
 
-    <last activity, UTC>	<claude or pi>	<host>	<session id>	<project dir>	<first match>
+    <last activity, local time>	<claude or pi>	<host>	<session id>	<project dir>	<first match>
 
 No output and exit 1 means nothing matched. After 20 lines it prints how many more sessions matched.
 

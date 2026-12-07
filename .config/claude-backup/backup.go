@@ -51,7 +51,7 @@ func run() int {
 	if !agentContext() {
 		logOut = io.MultiWriter(logFile, os.Stdout)
 	}
-	logger := log.New(logOut, "", log.LUTC|log.Ldate|log.Ltime)
+	logger := log.New(logOut, "", log.Ldate|log.Ltime)
 
 	if info, err := os.Stat(lockDir); err == nil && time.Since(info.ModTime()) > 2*time.Hour {
 		logger.Print("removing stale lock older than 2h")
