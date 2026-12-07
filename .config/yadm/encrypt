@@ -3,3 +3,4 @@
 .ssh/config
 .wakatime.cfg
 .config/claude-backup/secrets.env
+.config/finicky/finicky.ts

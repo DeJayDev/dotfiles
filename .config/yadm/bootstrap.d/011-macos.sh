@@ -1,10 +1,76 @@
 #!/bin/sh
 
-echo "[.files] Setting App Specific Preferences..."
-
 if [ "$(uname)" != "Darwin" ]; then
   exit 0
 fi
+
+echo '[.files] - Setting Preferences'
+
+# Smart Quotes and Dashes
+defaults write NSGlobalDomain NSAutomaticQuoteSubstitutionEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticDashSubstitutionEnabled -bool false
+
+# Smart Quotes in Messages
+defaults write com.apple.messageshelper.MessageController SOInputLineSettings -dict-add "automaticQuoteSubstitutionEnabled" -bool false
+
+# Show hidden files in Finder
+defaults write com.apple.finder AppleShowAllFiles -bool true
+
+# Turn off natural scrolling
+defaults write NSGlobalDomain com.apple.swipescrolldirection -bool false
+
+# Enable Web Dev Tools in Safari (Useful!)
+defaults write com.apple.Safari.SandboxBroker ShowDevelopMenu -bool true
+defaults write com.apple.Safari IncludeDevelopMenu -bool true
+defaults write com.apple.Safari WebKitPreferences.developerExtrasEnabled -bool true
+defaults write com.apple.Safari WebKitDeveloperExtrasEnabledPreferenceKey -bool true
+defaults write com.apple.Safari IncludeInternalDebugMenu -bool true
+defaults write NSGlobalDomain WebKitDeveloperExtras -bool true
+
+# Dark mode
+defaults write NSGlobalDomain AppleInterfaceStyle -string Dark
+
+# Open Finder windows in list view
+defaults write com.apple.finder FXPreferredViewStyle -string Nlsv
+
+# Screenshots: copy to the clipboard instead of saving a file
+defaults write com.apple.screencapture target -string clipboard
+defaults write com.apple.screencapture target-screenshot -string clipboard
+
+# Screen recordings: show mouse clicks, don't capture system audio
+defaults write com.apple.screencapture showsClicks -bool true
+defaults write com.apple.screencapture captureSystemAudio -bool false
+
+# Turn off AirPlay Receiver
+defaults -currentHost write com.apple.controlcenter AirplayReceiverEnabled -bool false
+
+# Don't reopen windows when logging back in
+defaults write com.apple.loginwindow TALLogoutSavesState -bool false
+
+# Dock: minimize windows into their app's icon, 64pt icons
+defaults write com.apple.dock minimize-to-application -bool true
+defaults write com.apple.dock tilesize -int 64
+
+# Dock: pinned apps, in order
+dockutil --no-restart --remove all
+for app in \
+  /System/Applications/Apps.app \
+  /Applications/Firefox.app \
+  /System/Applications/Messages.app \
+  /Applications/Notion.app \
+  /Applications/Spotify.app \
+  /Applications/Slack.app \
+  /Applications/vesktop.app \
+  "/Applications/Visual Studio Code.app" \
+  /Applications/iTerm.app \
+  /Applications/TablePlus.app \
+  "/System/Applications/Utilities/Screen Sharing.app"
+do
+  dockutil --no-restart --add "$app" --label "$(mdls -raw -name kMDItemDisplayName "$app")"
+done
+killall Dock
+
+echo "[.files] Setting App Specific Preferences..."
 
 defaults write com.raycast.macos emojiPicker_skinTone medium
 
