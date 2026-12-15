@@ -23,10 +23,10 @@ The source is the Go files next to this file. The bootstrap builds them into `~/
 
 ## Search and restore a session
 
-    claude-backup search '<regexp>'
+    claude-backup search [--within 7d] '<regexp>'
     claude-backup restore <session id> [dir]
 
-`search` refreshes `~/.cache/claude-backup` from every host's latest snapshot, then matches the regexp, ignoring case, against the prompts and assistant replies in Claude Code and pi sessions. It prints one tab-separated line per session, newest first: last activity in local time, `claude` or `pi`, host, session id, project directory and the first match. It needs the secrets, so it fails until the Mac has been unlocked once since boot. The next claude-backup run after the last search is an hour old deletes the cache.
+`search` refreshes `~/.cache/claude-backup` from every host's latest snapshot, then matches the regexp, ignoring case, against the prompts and assistant replies in Claude Code and pi sessions. It prints one tab-separated line per session, newest first: last activity in local time, `claude` or `pi`, host, session id, project directory and the first match. `--within` takes `h`, `d` or `w` (`36h`, `7d`, `2w`) and skips sessions whose file wasn't written in that window. Run inside Claude Code, it leaves out the session it's running in (`CLAUDE_CODE_SESSION_ID`) and says so on a last line when that session matched. It needs the secrets, so it fails until the Mac has been unlocked once since boot. The next claude-backup run after the last search is an hour old deletes the cache.
 
 `restore` only reads that cache, so it works while locked. A Claude Code session goes into `~/.claude/projects/` under its own project, with the other host's home swapped for this one's, or under `dir` when one is given. An existing copy there is left alone. It then prints the `claude --resume` command to run. For a pi session it prints a `pi --fork` command instead, which copies the session into the directory you run it from.
 

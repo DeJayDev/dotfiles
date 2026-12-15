@@ -120,3 +120,17 @@ func TestRestore(t *testing.T) {
 		t.Fatalf("restore of a missing session exited %d", code)
 	}
 }
+
+func TestParseAge(t *testing.T) {
+	valid := map[string]time.Duration{"36h": 36 * time.Hour, "7d": 7 * 24 * time.Hour, "2w": 14 * 24 * time.Hour, "90m": 90 * time.Minute}
+	for text, want := range valid {
+		if got, err := parseAge(text); err != nil || got != want {
+			t.Fatalf("parseAge(%q) = %v, %v, want %v", text, got, err, want)
+		}
+	}
+	for _, text := range []string{"d", "7", "x7d", "-2w", "-3h", "week"} {
+		if _, err := parseAge(text); err == nil {
+			t.Fatalf("parseAge(%q) accepted invalid input", text)
+		}
+	}
+}

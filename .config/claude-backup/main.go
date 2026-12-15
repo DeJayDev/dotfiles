@@ -25,7 +25,9 @@ func main() {
 	args := os.Args[1:]
 	switch {
 	case len(args) == 2 && args[0] == "search":
-		os.Exit(search(args[1]))
+		os.Exit(search(args[1], ""))
+	case len(args) == 4 && args[0] == "search" && args[1] == "--within":
+		os.Exit(search(args[3], args[2]))
 	case len(args) == 2 && args[0] == "restore":
 		os.Exit(restore(args[1], ""))
 	case len(args) == 3 && args[0] == "restore":

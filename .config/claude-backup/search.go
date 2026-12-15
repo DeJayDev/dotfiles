@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -38,6 +39,7 @@ type session struct {
 	id         string
 	path       string
 	size       int64
+	modified   time.Time
 	cwd        string
 	lastActive time.Time
 	matched    bool
@@ -56,11 +58,20 @@ type entry struct {
 	} `json:"message"`
 }
 
-func search(query string) int {
+func search(query, within string) int {
 	pattern, err := regexp.Compile("(?i)" + query)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 2
+	}
+	var cutoff time.Time
+	if within != "" {
+		age, err := parseAge(within)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 2
+		}
+		cutoff = time.Now().Add(-age)
 	}
 
 	logOut = os.Stderr
@@ -115,16 +126,22 @@ func search(query string) int {
 		return 1
 	}
 
-	matches := matchingSessions(pattern)
-	if len(matches) == 0 {
-		return 1
-	}
+	matches := matchingSessions(pattern, cutoff)
+	found := len(matches)
+	currentSession := os.Getenv("CLAUDE_CODE_SESSION_ID")
+	matches = slices.DeleteFunc(matches, func(match session) bool { return match.id == currentSession })
 	slices.SortFunc(matches, func(a, b session) int { return b.lastActive.Compare(a.lastActive) })
 	for _, match := range matches[:min(20, len(matches))] {
 		fmt.Printf("%s\t%s\t%s\t%s\t%s\t%s\n", match.lastActive.Local().Format("2006-01-02 15:04"), match.tool, match.host, match.id, match.cwd, match.snippet)
 	}
 	if len(matches) > 20 {
 		fmt.Printf("%d more sessions match, narrow the query\n", len(matches)-20)
+	}
+	if len(matches) < found {
+		fmt.Println("The session running this search also matches, so it was left out.")
+	}
+	if len(matches) == 0 {
+		return 1
 	}
 	return 0
 }
@@ -190,19 +207,22 @@ func cachedSessions() map[string]session {
 		}
 		// A session restored on another host gets backed up under that host too; the larger file is the newer one.
 		if info.Size() > sessions[id].size {
-			sessions[id] = session{tool: tool, host: host, id: id, path: path, size: info.Size()}
+			sessions[id] = session{tool: tool, host: host, id: id, path: path, size: info.Size(), modified: info.ModTime()}
 		}
 		return nil
 	}))
 	return sessions
 }
 
-func matchingSessions(pattern *regexp.Regexp) []session {
+func matchingSessions(pattern *regexp.Regexp, cutoff time.Time) []session {
 	var matches []session
 	var lock sync.Mutex
 	var running sync.WaitGroup
 	slots := make(chan struct{}, runtime.NumCPU())
 	for _, cached := range cachedSessions() {
+		if cached.modified.Before(cutoff) {
+			continue
+		}
 		running.Add(1)
 		slots <- struct{}{}
 		go func() {
@@ -250,6 +270,23 @@ func readSession(cached session, pattern *regexp.Regexp) session {
 	}
 	must(scanner.Err())
 	return read
+}
+
+func parseAge(text string) (time.Duration, error) {
+	invalid := fmt.Errorf("invalid --within %q, use something like 36h, 7d or 2w", text)
+	daysPerUnit := map[string]int{"d": 1, "w": 7}
+	if days, found := daysPerUnit[text[len(text)-1:]]; found {
+		count, err := strconv.Atoi(text[:len(text)-1])
+		if err != nil || count < 0 {
+			return 0, invalid
+		}
+		return time.Duration(count*days) * 24 * time.Hour, nil
+	}
+	age, err := time.ParseDuration(text)
+	if err != nil || age < 0 {
+		return 0, invalid
+	}
+	return age, nil
 }
 
 func conversationText(line entry) []string {

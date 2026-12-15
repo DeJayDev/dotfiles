@@ -40,7 +40,7 @@ func run() int {
 	case "--if-older 12h":
 		minAge = 12 * time.Hour
 	default:
-		fmt.Fprintln(os.Stderr, "usage: claude-backup [--if-older 12h] | search <regexp> | restore <session id> [dir]")
+		fmt.Fprintln(os.Stderr, "usage: claude-backup [--if-older 12h] | search [--within 7d] <regexp> | restore <session id> [dir]")
 		return 2
 	}
 
