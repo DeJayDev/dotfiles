@@ -50,6 +50,7 @@ brew "libpq"
 brew "m1ddc"
 brew "mole"
 brew "node", link: false
+brew "openssh"
 brew "pandoc"
 brew "pipx"
 brew "poppler"
