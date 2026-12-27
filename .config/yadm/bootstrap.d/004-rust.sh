@@ -13,5 +13,5 @@ echo "[.files] - Installing rust packages (2/2)"
 cargo binstall -y cargo-update fnm hunt mermaid-rs-renderer ripgrep topgrade tealdeer zoxide
 
 if [ "$(uname)" != "Darwin" ]; then
-  cargo binstall -y fd-find hyperfine
+  cargo binstall -y fd-find git-twig hyperfine
 fi
