@@ -102,21 +102,21 @@ something.
    any. Never ask the user to split them out.
 4. When a test showed something the reviewer cares about, a plain sentence
    saying what was tested and what happened.
-5. When someone must do something after merge, a plain closing sentence
-   saying exactly what.
 
-Never in a PR body: a closing "watch X after rollout" or "Y still works"
-line; a repo PR template's sections (Decisions, Evidence and the like; this
+Never in a PR body: deploy, migration or rollout steps, post-merge actions,
+or what the user will do next (the user deploys everything they make); a closing "watch X after
+rollout" or "Y still works" line; a repo PR template's sections (Decisions, Evidence and the like; this
 format wins); bold headings; acceptance criteria, test plans, checklists, or
 reports of test, lint or typecheck runs; issue keywords like `Fixes ENG-1234`;
 session links, co-author trailers or agent footers.
 
 ## Commits
 
-One subject line in the repo's format (`git log -10 --format=%s`;
-conventional commits when that's what's there). Never a body, trailers, a
-co-author or an issue key. The subject makes sense to someone reading the
-history later.
+One subject line in conventional commits format (`type(scope): summary`),
+whatever the repo's history does. PR titles use the same format. Branch
+names always start with `dj/`. Never a
+body, trailers, a co-author or an issue key. The subject makes sense to
+someone reading the history later.
 
 ## Review comments
 
