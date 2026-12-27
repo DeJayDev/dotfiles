@@ -60,7 +60,7 @@ func readSecrets(ctx context.Context) ([]byte, error) {
 
 func parseKeyValues(text string) map[string]string {
 	values := map[string]string{}
-	for _, line := range strings.Split(text, "\n") {
+	for line := range strings.SplitSeq(text, "\n") {
 		key, value, found := strings.Cut(strings.TrimPrefix(strings.TrimSpace(line), "export "), "=")
 		if found {
 			values[key] = strings.Trim(value, `"'`)

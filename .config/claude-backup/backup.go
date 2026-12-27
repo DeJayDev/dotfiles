@@ -110,8 +110,7 @@ func run() int {
 			logger.Print("interrupted, leaving status as it was")
 			return 1
 		}
-		var exitErr *exec.ExitError
-		if errors.As(err, &exitErr) && exitErr.ExitCode() == 3 {
+		if exitErr, ok := errors.AsType[*exec.ExitError](err); ok && exitErr.ExitCode() == 3 {
 			logger.Printf("backup %s warning: some files could not be read, snapshot saved without them", repo.name)
 			err = nil
 		}

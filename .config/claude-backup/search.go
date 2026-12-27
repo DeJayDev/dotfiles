@@ -110,16 +110,14 @@ func search(query, within string) int {
 	var failed atomic.Bool
 	var running sync.WaitGroup
 	for host, newest := range latest {
-		running.Add(1)
-		go func() {
-			defer running.Done()
+		running.Go(func() {
 			_, err := restic(ctx, env, "-r", url, "--no-lock", "restore", newest.ID, "--target", filepath.Join(cacheDir, host),
 				"--overwrite", "if-changed", "--delete", "--quiet")
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "refreshing %s from r2 failed\n", host)
 				failed.Store(true)
 			}
-		}()
+		})
 	}
 	running.Wait()
 	if failed.Load() {
@@ -223,17 +221,15 @@ func matchingSessions(pattern *regexp.Regexp, cutoff time.Time) []session {
 		if cached.modified.Before(cutoff) {
 			continue
 		}
-		running.Add(1)
 		slots <- struct{}{}
-		go func() {
-			defer running.Done()
+		running.Go(func() {
 			if read := readSession(cached, pattern); read.matched {
 				lock.Lock()
 				matches = append(matches, read)
 				lock.Unlock()
 			}
 			<-slots
-		}()
+		})
 	}
 	running.Wait()
 	return matches
