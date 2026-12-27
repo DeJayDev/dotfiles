@@ -8,3 +8,10 @@
 !.claude/skills/
 .claude/skills/synced/*
 
+!.local/
+.local/*
+!.local/share/
+.local/share/*
+!.local/share/yadm/
+.local/share/yadm/*
+!.local/share/yadm/archive
