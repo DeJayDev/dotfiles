@@ -59,6 +59,16 @@ For top-level scripts (not libraries/packages unless the repo already does this)
 - macOS ships BSD `date`/`find`/`xargs`; use Homebrew `gdate`/`gfind`/`gxargs` when you need GNU.
 - Don't force cross-shell hacks; respect existing shell semantics.
 
+## Zsh
+You are more than likely running in zsh. Some common zsh quirks or differences to be aware of:
+
+- Quote args with `*`, `?`, or `[`: `--include='*.ts'`. Unmatched globs skip the command; use `fd` if files may not exist.
+- `$var` doesn't word-split. Use arrays: `K=(kubectl -n x); $K get pods`. Loop lines with `${(f)out}`.
+- Brace vars before `[` or `:`: `"${m}[0]"`, `"${ref}:path"`.
+- Reserved names: `path` (is `$PATH`), `status` (read-only), `g`/`k`/`gf` (aliases).
+- `${!v}` → `${(P)v}`; `${PIPESTATUS[0]}` → `${pipestatus[1]}`; arrays start at 1.
+- `printf '%s'` for JSON (`echo` expands `\n`); `/usr/bin/log`, not `log` (builtin).
+
 ## Tools (local)
 - Prefer `fd` over `find`, `doggo` over `dig`.
 - `hyperfine` for benchmarks.
