@@ -2,6 +2,7 @@
 idiomatic_version_file_enable_tools = ["node", "pnpm"]
 
 [tools]
+age = { version = "latest", os = ["linux"] }
 agent-browser = "latest"
 node = "lts"
 pnpm = "12.6.0"

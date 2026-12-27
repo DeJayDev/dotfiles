@@ -3,15 +3,17 @@
 echo "[.files] - Setting up Claude session backups..."
 
 if [ "$(uname)" != "Darwin" ]; then
+  export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+
   if [ ! -e /dev/tpmrm0 ]; then
     echo "[.files] - ERROR: no TPM at /dev/tpmrm0, this host can't be hardware-bound; skipping Claude backups" >&2
     exit 0
   fi
 
   if command -v apt >/dev/null 2>&1; then
-    sudo apt update && sudo apt install -y restic age golang-go
+    sudo apt update && sudo apt install -y restic golang-go
   elif command -v pacman >/dev/null 2>&1; then
-    sudo pacman -S --noconfirm --needed restic age go
+    sudo pacman -S --noconfirm --needed restic go
   fi
 
   case "$(age --version)" in
@@ -64,7 +66,7 @@ Description=Back up Claude Code sessions with restic
 
 [Service]
 Type=oneshot
-Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PATH=%h/.local/bin:%h/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin
 ExecStart=%h/.local/bin/claude-backup
 EOF
 cat > "$units/claude-backup.timer" <<EOF
