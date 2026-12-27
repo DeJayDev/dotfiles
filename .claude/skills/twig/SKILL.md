@@ -103,7 +103,12 @@ git twig new --detach ../experiment HEAD
 ```
 
 Use an explicit `-b` or `--detach` to enable the CoW path; `-B`, `--force`,
-`--no-checkout`, `--lock` and other Git options use stock Git. If the requested
+`--no-checkout`, `--lock` and other Git options use stock Git. As with Git, a
+branch created from a remote branch such as `origin/main` tracks it, so a bare
+`git push` or `git pull` there aims at the base branch. For a task branch, put
+`--no-track` before `-b` (`git twig new --no-track -b feat/x ../feat-x
+origin/main`); it keeps the CoW path in releases after v0.8.0 and uses stock Git
+in earlier ones. If the requested
 revision moves while Twig verifies files, `--detach` keeps the verified commit and
 `-b` uses stock Git, so check the resulting `HEAD`. Choose a new destination;
 never overwrite an existing directory. Run tests and make commits in the new
@@ -163,7 +168,8 @@ approval of the displayed plan, with an explicit or saved root.
 Adoption preserves current staged, dirty, untracked and ignored work rather than
 reconstructing HEAD. It refuses occupied destinations, directory-name collisions,
 locked/prunable registrations, active Git lockfiles, cross-device moves and
-submodule relocation. Git repairs registrations after relocation. Sessions,
+worktrees that contain submodules. In a submodule it adopts the linked worktrees
+and keeps the submodule's own checkout in place. Git repairs registrations after relocation. Sessions,
 editors, external absolute paths and client-owned records are not updated; explain
 what the owner must restart or reconfigure. Report the retained recovery journal
 on failure and never remove parked files automatically.
@@ -251,8 +257,11 @@ Retain branches
 and commits unless their deletion was separately authorized.
 
 Staging lives under the common Git directory in `twigs/staging`. A successful
-create removes only its own staging, as does SIGINT, SIGTERM or SIGHUP before
-registration. Other failed or interrupted attempts retain diagnostic state;
+create removes only its own staging, as does SIGINT, SIGTERM or SIGHUP (Ctrl+C
+on Windows) before registration, a fallback to stock Git, a failing
+post-checkout hook, and a refusal Git makes while registering when it leaves no
+checkout. An interrupt after registration leaves a complete worktree and says
+whether its hook ran. Other failed attempts retain diagnostic state and name it;
 inspect `git twig list` and the reported staging paths, since a partial
 worktree may already be registered. Do not retry into it or delete it automatically.
 Older releases created `.git-twig-stage-*` folders beside checkouts; new commands
