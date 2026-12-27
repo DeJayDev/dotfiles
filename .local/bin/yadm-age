@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 if [[ "${1:-}" == "-d" && $# -eq 2 ]]; then
-  exec age -d "$2"
+  # -f passes archives written before zstd was added through unchanged.
+  age -d "$2" | zstd -dcf
+  exit
 fi
 if [[ $# -eq 4 && "$1" == "--yes" && "$2" == "-c" && "$3" == "--output" ]]; then
-  exec age -p -o "$4"
+  if [[ "$(uname)" == "Darwin" ]]; then
+    # ustar can't hold the macOS extended attributes that make GNU tar print warnings on Linux.
+    /usr/bin/tar --format ustar -cf - @- | zstd -q -19 | age -p -o "$4"
+    exit
+  fi
+  zstd -q -19 | age -p -o "$4"
+  exit
 fi
 echo "yadm-age: unsupported arguments from yadm: $*" >&2
 exit 2
