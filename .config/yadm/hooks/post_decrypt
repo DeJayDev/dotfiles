@@ -10,6 +10,11 @@ if [[ ! -f "$secrets_env" ]]; then
   exit 0
 fi
 
+if [[ "$(uname)" != "Darwin" && ! -e /dev/tpmrm0 ]]; then
+  chmod 600 "$secrets_env"
+  exit 0
+fi
+
 mkdir -p "$state_dir"
 umask 077
 
@@ -20,10 +25,6 @@ if [[ "$(uname)" == "Darwin" ]]; then
   fi
   recipient=$(age-plugin-se recipients --pq -i "$identity")
 else
-  if [[ ! -e /dev/tpmrm0 ]]; then
-    echo "claude-backup: no TPM at /dev/tpmrm0, this host can't hold the hardware-bound key; leaving $secrets_env in place" >&2
-    exit 1
-  fi
   if [[ ! -f "$identity" ]]; then
     age-plugin-tpm --generate -o "$identity"
   fi
